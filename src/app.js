@@ -29,6 +29,16 @@ if (fs.existsSync(frontendDistDirectory)) {
     });
 }
 
+app.get('/', (_request, response) => {
+    response.json({
+        message: 'Personal Finance API is running.',
+        endpoints: {
+            health: '/api/health',
+            finance: '/api/finance',
+        },
+    });
+});
+
 app.use((request, response) => {
     response.status(404).json({ message: `Route not found: ${request.method} ${request.path}` });
 });

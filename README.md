@@ -14,6 +14,7 @@ This backend has no authentication and is intended for local, single-user use. D
 
 ## API
 
+- `GET /` confirms the API is running and lists its main endpoints.
 - `GET /api/finance` returns the single profile, transactions, budgets, and preferences.
 - `POST /api/finance/transactions` and `DELETE /api/finance/transactions/:id` manage transactions.
 - `PUT /api/finance/budgets` saves category limits.

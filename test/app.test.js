@@ -26,6 +26,22 @@ test('health endpoint reports API readiness', async () => {
     assert.deepEqual(await response.json(), { status: 'ok' });
 });
 
+test('root endpoint describes the API instead of returning not found', async () => {
+    const response = await fetch(`${origin}/`);
+    assert.equal(response.status, 200);
+    if (response.headers.get('content-type').includes('application/json')) {
+        assert.deepEqual(await response.json(), {
+            message: 'Personal Finance API is running.',
+            endpoints: {
+                health: '/api/health',
+                finance: '/api/finance',
+            },
+        });
+    } else {
+        assert.match(await response.text(), /<div id="root"><\/div>/);
+    }
+});
+
 test('unknown routes return a not-found response', async () => {
     const response = await fetch(`${origin}/api/not-a-route`);
     assert.equal(response.status, 404);
