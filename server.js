@@ -20,8 +20,8 @@ if (!(await Profile.exists({ _id: 'single-user' }))) {
     console.log('Initialized the single-user finance profile.');
 }
 
-const server = app.listen(port, '0.0.0.0', () => {
-    console.log(`Finance API listening on port ${port}`);
+const server = app.listen(port, '127.0.0.1', () => {
+    console.log(`Finance API listening on http://localhost:${port}`);
 });
 
 const shutdown = async () => {

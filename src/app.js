@@ -1,8 +1,14 @@
 import express from 'express';
 import helmet from 'helmet';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { financeRouter } from './routes/finance.js';
 
 const app = express();
+const backendDirectory = path.dirname(fileURLToPath(import.meta.url));
+const frontendDistDirectory = path.resolve(backendDirectory, '../../frontend/dist');
+const frontendIndexPath = path.join(frontendDistDirectory, 'index.html');
 
 app.use(helmet());
 app.use(express.json({ limit: '20kb' }));
@@ -11,6 +17,17 @@ app.get('/api/health', (_request, response) => {
     response.json({ status: 'ok' });
 });
 app.use('/api/finance', financeRouter);
+
+if (fs.existsSync(frontendDistDirectory)) {
+    app.use(express.static(frontendDistDirectory));
+
+    app.get(/^(?!\/api(?:\/|$)).*/, (_request, response) => {
+        if (fs.existsSync(frontendIndexPath)) {
+            return response.sendFile(frontendIndexPath);
+        }
+        return response.status(404).json({ message: 'Frontend build not found.' });
+    });
+}
 
 app.use((request, response) => {
     response.status(404).json({ message: `Route not found: ${request.method} ${request.path}` });
