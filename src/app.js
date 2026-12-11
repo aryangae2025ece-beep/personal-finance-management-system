@@ -9,9 +9,34 @@ const app = express();
 const backendDirectory = path.dirname(fileURLToPath(import.meta.url));
 const frontendDistDirectory = path.resolve(backendDirectory, '../../frontend/dist');
 const frontendIndexPath = path.join(frontendDistDirectory, 'index.html');
+const configuredOrigins = (process.env.CORS_ORIGINS || '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+const allowedOrigins = new Set([
+    ...configuredOrigins,
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+]);
 
 app.use(helmet());
 app.use(express.json({ limit: '20kb' }));
+app.use((request, response, next) => {
+    const origin = request.get('Origin');
+    response.setHeader('Vary', 'Origin');
+
+    if (origin && allowedOrigins.has(origin)) {
+        response.setHeader('Access-Control-Allow-Origin', origin);
+    }
+
+    if (request.method === 'OPTIONS') {
+        response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+        response.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+        return response.status(204).end();
+    }
+
+    return next();
+});
 
 app.get('/api/health', (_request, response) => {
     response.json({ status: 'ok' });

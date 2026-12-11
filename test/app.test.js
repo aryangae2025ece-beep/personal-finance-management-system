@@ -26,6 +26,28 @@ test('health endpoint reports API readiness', async () => {
     assert.deepEqual(await response.json(), { status: 'ok' });
 });
 
+test('CORS allows the local frontend origin', async () => {
+    const response = await fetch(`${origin}/api/health`, {
+        headers: { Origin: 'http://localhost:5173' },
+    });
+    assert.equal(response.headers.get('access-control-allow-origin'), 'http://localhost:5173');
+});
+
+test('CORS preflight allows JSON requests from the local frontend', async () => {
+    const response = await fetch(`${origin}/api/finance/transactions`, {
+        method: 'OPTIONS',
+        headers: {
+            Origin: 'http://localhost:5173',
+            'Access-Control-Request-Method': 'POST',
+            'Access-Control-Request-Headers': 'content-type',
+        },
+    });
+    assert.equal(response.status, 204);
+    assert.equal(response.headers.get('access-control-allow-origin'), 'http://localhost:5173');
+    assert.match(response.headers.get('access-control-allow-methods'), /POST/);
+    assert.equal(response.headers.get('access-control-allow-headers'), 'Content-Type');
+});
+
 test('root endpoint describes the API instead of returning not found', async () => {
     const response = await fetch(`${origin}/`);
     assert.equal(response.status, 200);

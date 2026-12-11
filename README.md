@@ -12,6 +12,8 @@ Local-only Express and MongoDB backend for one finance profile. There is no sign
 
 This backend has no authentication and is intended for local, single-user use. Do not expose it to the internet or a shared network.
 
+For browser deployments, set `CORS_ORIGINS` in the backend environment to the comma-separated frontend origins allowed to call the API, without trailing slashes (for example, `https://your-frontend.vercel.app`). CORS does not protect the unauthenticated API from direct access.
+
 ## API
 
 - `GET /` confirms the API is running and lists its main endpoints.
